@@ -104,11 +104,17 @@ func TestEndToEndWebhook(t *testing.T) {
 	var calls []got
 	hook := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		_ = r.ParseMultipartForm(1 << 20)
+		if o := r.Header.Get("Origin"); o != "http://"+r.Host {
+			t.Errorf("origin %q, want same-origin http://%s", o, r.Host)
+		}
 		g := got{fields: map[string]string{}}
 		for k, v := range r.MultipartForm.Value {
 			g.fields[k] = v[0]
 		}
-		if f, _, err := r.FormFile("file"); err == nil {
+		if f, fh, err := r.FormFile("file"); err == nil {
+			if ct := fh.Header.Get("Content-Type"); ct != "application/pdf" || fh.Filename != "document.pdf" {
+				t.Errorf("file part: type %q name %q", ct, fh.Filename)
+			}
 			b, _ := io.ReadAll(f)
 			g.file = string(b)
 		}

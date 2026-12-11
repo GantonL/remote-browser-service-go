@@ -27,7 +27,7 @@ Webhook gets `file` (document.pdf) + `customPayload` fields + `success` (and `er
 | `BROWSER_IDLE_DEBOUNCE_TIME` (ms) | 60000 |
 | `MAX_PAGES` | 10 |
 | `CHROME_PATH` / `PUPPETEER_EXECUTABLE_PATH` | auto |
-| `RAILWAY_PRIVATE_DOMAIN` | – (webhook `Origin` header) |
+| `WEBHOOK_ORIGIN` | `Origin` header for webhooks. Else `http://$RAILWAY_PRIVATE_DOMAIN:$PORT` if set, else the webhook URL's origin |
 | `PDF_JOB_TIMEOUT` (ms) | 120000 |
 | `WEBHOOK_TIMEOUT` (ms) | 30000 |
 | `WEBHOOK_RETRIES` | 3 |

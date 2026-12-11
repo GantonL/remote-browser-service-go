@@ -9,6 +9,7 @@ import (
 	"log/slog"
 	"mime/multipart"
 	"net/http"
+	"net/textproto"
 	"sort"
 	"time"
 )
@@ -58,7 +59,12 @@ func (s *HTTPWebhookSender) post(ctx context.Context, url string, body []byte, c
 		return false, err
 	}
 	req.Header.Set("Content-Type", contentType)
-	req.Header.Set("Origin", s.Origin)
+	origin := s.Origin
+	if origin == "" {
+		// Same-origin so receivers with CSRF origin checks accept it.
+		origin = req.URL.Scheme + "://" + req.URL.Host
+	}
+	req.Header.Set("Origin", origin)
 
 	resp, err := s.Client.Do(req)
 	if err != nil {
@@ -80,7 +86,10 @@ func buildMultipart(custom, status map[string]any, file []byte) ([]byte, string,
 	mw := multipart.NewWriter(&buf)
 
 	if file != nil {
-		fw, err := mw.CreateFormFile("file", "document.pdf")
+		h := make(textproto.MIMEHeader)
+		h.Set("Content-Disposition", `form-data; name="file"; filename="document.pdf"`)
+		h.Set("Content-Type", "application/pdf")
+		fw, err := mw.CreatePart(h)
 		if err != nil {
 			return nil, "", err
 		}

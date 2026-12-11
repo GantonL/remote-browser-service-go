@@ -34,7 +34,7 @@ func main() {
 	pool := browser.NewPool(manager, cfg.MaxPages, log)
 	sender := &pdf.HTTPWebhookSender{
 		Client:  &http.Client{Timeout: cfg.WebhookTimeout},
-		Origin:  "http://" + cfg.RailwayPrivateDomain + ":" + cfg.Port,
+		Origin:  cfg.WebhookOrigin,
 		Retries: cfg.WebhookRetries,
 		Log:     log.With("component", "Webhook"),
 	}
